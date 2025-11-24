@@ -1,1 +1,208 @@
 
+-- This script runs once on the server to dynamically create and set up all required components:
+-- 1. RemoteEvent in ReplicatedStorage for communication.
+-- 2. ScreenGui and Button in StarterGui.
+-- 3. LocalScript inside the Button (client-side logic).
+-- 4. Server Script in StarterPlayerScripts (server-side logic).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+local StarterPlayerScripts = game:GetService("StarterPlayerScripts")
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+
+-- 1. Create and configure the RemoteEvent for server/client communication
+local function createRemoteEvent()
+    local event = Instance.new("RemoteEvent")
+    event.Name = "ToggleFollowerEvent"
+    event.Parent = ReplicatedStorage
+    print("Created RemoteEvent: ToggleFollowerEvent")
+end
+
+-- 2. Create and configure the GUI and the Client-side script
+local function createGUI()
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "FollowerToggleGUI"
+    screenGui.Parent = StarterGui
+
+    local button = Instance.new("TextButton")
+    button.Name = "ToggleFollowerButton"
+    button.Size = UDim2.new(0, 250, 0, 60)
+    button.Position = UDim2.new(0.5, -125, 0.9, 0) -- Centered at the bottom
+    button.Text = "Enable Follower Part"
+    button.Font = Enum.Font.SourceSansBold
+    button.TextSize = 24
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.BackgroundColor3 = Color3.fromHex("#D84315") -- Deep Red/Orange
+    button.BorderSizePixel = 0
+    
+    -- Aesthetic enhancements
+    local uiCorner = Instance.new("UICorner")
+    uiCorner.CornerRadius = UDim.new(0, 8)
+    uiCorner.Parent = button
+    
+    local uiStroke = Instance.new("UIStroke")
+    uiStroke.Color = Color3.new(0,0,0)
+    uiStroke.Thickness = 2
+    uiStroke.Parent = button
+
+    button.Parent = screenGui
+    
+    -- LocalScript for the Button (Client Logic)
+    local clientScript = Instance.new("LocalScript")
+    clientScript.Name = "ClientToggleGUI"
+    clientScript.Source = [[
+        -- This script handles the button click and sends a signal to the server.
+        local ReplicatedStorage = game:GetService("ReplicatedStorage")
+        
+        -- Wait for the RemoteEvent created by the Server Script
+        local ToggleEvent = ReplicatedStorage:WaitForChild("ToggleFollowerEvent")
+        
+        local button = script.Parent
+        local isEnabled = false -- Initial state: the part starts invisible
+        local OFF_COLOR = Color3.fromHex("D84315")
+        local ON_COLOR = Color3.fromHex("388E3C")
+
+        -- Initial setup
+        button.Text = "Enable Follower Part"
+        button.BackgroundColor3 = OFF_COLOR
+        
+        local function onButtonClicked()
+            isEnabled = not isEnabled
+            
+            if isEnabled then
+                button.Text = "Disable Follower Part"
+                button.BackgroundColor3 = ON_COLOR -- Green for On
+            else
+                button.Text = "Enable Follower Part"
+                button.BackgroundColor3 = OFF_COLOR -- Red for Off
+            end
+            
+            -- Tell the server to show/hide the part for this player
+            ToggleEvent:FireServer(isEnabled)
+        end
+        
+        button.Activated:Connect(onButtonClicked)
+    ]]
+    clientScript.Parent = button
+    print("Created GUI and ClientToggleGUI")
+end
+
+-- 3. Create and configure the Main Follower Script (Server Logic)
+local function createServerScript()
+    local serverScript = Instance.new("Script")
+    serverScript.Name = "FollowPlayerPart"
+    serverScript.Parent = StarterPlayerScripts
+
+    serverScript.Source = [[
+        -- This script runs on the server for each player to manage their follower part.
+        local Players = game:GetService("Players")
+        local RunService = game:GetService("RunService")
+        local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+        -- Wait for the RemoteEvent created by the setup script
+        local ToggleEvent = ReplicatedStorage:WaitForChild("ToggleFollowerEvent")
+
+        -- Configuration for the Follower Part
+        local PART_NAME = "PlayerFollowerBlock"
+        local Y_OFFSET = -5 -- Distance below the player's HumanoidRootPart
+        local PART_SIZE = Vector3.new(4, 1, 4) 
+
+        -- Function to handle the character setup and movement loop
+        local function setupFollower(player)
+            
+            local updateConnection -- Store the Heartbeat connection
+            
+            -- Function to change the part's visual state based on client request
+            local function setPartVisibility(character, isVisible)
+                local followerPart = character:FindFirstChild(PART_NAME)
+                if followerPart then
+                    -- Transparency 0.5 for visible, 1 for invisible
+                    followerPart.Transparency = isVisible and 0.5 or 1
+                    followerPart.CanCollide = false
+                end
+            end
+
+            -- Listen for the client's GUI toggle event
+            ToggleEvent.OnServerEvent:Connect(function(clientPlayer, isEnabled)
+                if clientPlayer == player and player.Character then
+                    setPartVisibility(player.Character, isEnabled)
+                end
+            end)
+            
+            -- Handle initial spawn and all respawns
+            player.CharacterAdded:Connect(function(character)
+                local rootPart = character:WaitForChild("HumanoidRootPart")
+                local followerPart = character:FindFirstChild(PART_NAME)
+                
+                -- Cleanup any old Heartbeat connection
+                if updateConnection then
+                    updateConnection:Disconnect()
+                    updateConnection = nil
+                end
+                
+                -- Create the part if it doesn't exist (e.g., first spawn)
+                if not followerPart then
+                    followerPart = Instance.new("Part")
+                    followerPart.Name = PART_NAME
+                    followerPart.Size = PART_SIZE
+                    followerPart.BrickColor = BrickColor.new("Electric blue")
+                    followerPart.Transparency = 1 -- Start invisible
+                    followerPart.CanCollide = false
+                    followerPart.Massless = true
+                    followerPart.Anchored = true -- CRUCIAL for CFrame updates to work
+                    followerPart.Parent = character
+                end
+
+                -- Continuous update loop (Runs every frame on the server)
+                updateConnection = RunService.Heartbeat:Connect(function()
+                    -- Only run the CFrame update if the part is visible (isEnabled)
+                    if followerPart and followerPart.Transparency < 1 then
+                        
+                        -- Check if the character and parts are still valid
+                        if not rootPart or not character.Parent then
+                            if updateConnection then
+                                updateConnection:Disconnect()
+                                updateConnection = nil
+                            end
+                            return
+                        end
+                        
+                        local rootCFrame = rootPart.CFrame
+                        -- Calculate the position: player's CFrame shifted down by Y_OFFSET
+                        local newCFrame = rootCFrame * CFrame.new(0, Y_OFFSET, 0)
+                        
+                        followerPart.CFrame = newCFrame
+                    end
+                end)
+                
+                -- Clean up the loop connection when the character dies
+                character.Humanoid.Died:Connect(function()
+                    if updateConnection then
+                        updateConnection:Disconnect()
+                        updateConnection = nil
+                    end
+                end)
+            end)
+        end
+
+        -- Connect the setup function for all players who join the game
+        Players.PlayerAdded:Connect(setupFollower)
+
+        -- Handle players already in the game when the script loads
+        for _, player in Players:GetPlayers() do
+            setupFollower(player)
+        end
+    ]]
+    print("Created Server Script: FollowPlayerPart")
+end
+
+-- Execute the setup process
+createRemoteEvent()
+createGUI()
+createServerScript()
+
+-- Self-destruct: Clean up this initial setup script itself
+script:Destroy()
+
+print("Follower App Setup Complete!")
