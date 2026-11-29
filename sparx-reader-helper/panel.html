@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KD Sparx Reader Helper</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <div><h1>KD Reader</h1><p>Sparx Reader companion</p></div>
+    <span id="status">Not connected</span>
+  </header>
+
+  <section class="card">
+    <h2>Reading speed</h2>
+    <div class="speed"><strong id="speedValue">2.0</strong><span>×</span></div>
+    <input id="speed" type="range" min="0.5" max="12" step="0.5" value="2">
+    <div class="range-labels"><span>Slow</span><span>Fast</span></div>
+    <div class="buttons">
+      <button id="start">Start scrolling</button>
+      <button id="pause" class="secondary">Pause</button>
+    </div>
+    <p class="hint">Scrolling pauses when the “Stop reading here” marker comes into view. It will not press the reading-confirmation button for you.</p>
+  </section>
+
+  <section class="card">
+    <h2>Passage memory</h2>
+    <div class="buttons">
+      <button id="capture">Capture passage</button>
+      <button id="clear" class="secondary">Clear</button>
+    </div>
+    <pre id="passage">No passage captured yet.</pre>
+    <small id="charCount">0 characters saved for this session.</small>
+  </section>
+
+  <section class="card">
+    <h2>English dictionary</h2>
+    <input id="word" placeholder="Enter a word">
+    <button id="lookup">Look up word</button>
+    <div id="definition" class="result">Definitions will appear here.</div>
+  </section>
+
+  <section class="card">
+    <h2>Comprehension helper</h2>
+    <textarea id="question" rows="3" placeholder="Paste the question and answer choices…"></textarea>
+    <button id="explain">Find evidence in passage</button>
+    <div id="explanation" class="result">The helper will point out relevant evidence, negation and cause/effect. You make the final answer choice.</div>
+  </section>
+
+  <section class="card">
+    <h2>Local AI settings</h2>
+    <label>Ollama model<input id="model" value="llama3.2"></label>
+    <label>Ollama address<input id="ollamaUrl" value="http://localhost:11434"></label>
+    <button id="save" class="secondary">Save settings</button>
+    <p class="hint">A text model is enough for passage reasoning. Vision is not needed when Sparx exposes the passage as page text.</p>
+  </section>
+  <script src="panel.js"></script>
+</body>
+</html>
