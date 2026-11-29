@@ -6,7 +6,7 @@
   function markerElement() {
     const candidates = [...document.querySelectorAll("button,a,[role=button],div,span")];
     return candidates.find(el => {
-      const text = (el.innerText || el.textContent || "").trim().replace(/\\s+/g, " ");
+      const text = (el.innerText || el.textContent || "").trim().split(String.fromCharCode(10)).map(s => s.trim()).filter(Boolean).join(" ");
       const rect = el.getBoundingClientRect();
       return text === "Stop reading here" && rect.width > 0 && rect.height > 0;
     }) || null;
