@@ -64,7 +64,7 @@ $("lookup").addEventListener("click", async () => {
     const data = await response.json();
     $("definition").textContent = data[0].meanings.map(meaning =>
       meaning.partOfSpeech + ": " + meaning.definitions.map(item => item.definition).join("; ")
-    ).join("\\n");
+    ).join(String.fromCharCode(10));
   } catch (error) { $("definition").textContent = error.message; }
 });
 
@@ -86,7 +86,8 @@ $("explain").addEventListener("click", async () => {
   try {
     const settings = await chrome.storage.local.get(["kdModel", "kdOllamaUrl"]);
     const model = settings.kdModel || "llama3.2";
-    const base = (settings.kdOllamaUrl || "http://localhost:11434").replace(/\\/+$/, "");
+    let base = (settings.kdOllamaUrl || "http://localhost:11434").trim();
+    while (base.endsWith("/")) base = base.slice(0, -1);
     const prompt = [
       "Help the student understand this comprehension question using only the supplied passage.",
       "Identify exact supporting sentences and relevant names, actions, objects and relationships.",
@@ -98,7 +99,7 @@ $("explain").addEventListener("click", async () => {
       "",
       "QUESTION AND OPTIONS:",
       question
-    ].join("\\n");
+    ].join(String.fromCharCode(10));
     const response = await fetch(base + "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
