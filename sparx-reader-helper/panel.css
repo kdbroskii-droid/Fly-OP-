@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; padding: 14px; background: Canvas; color: CanvasText; }
+header, .buttons, .range-labels { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+header { margin-bottom: 14px; }
+h1 { margin: 0; font-size: 20px; }
+header p, .hint, small, .range-labels { color: GrayText; font-size: 12px; margin: 4px 0; }
+#status { color: GrayText; font-size: 11px; text-align: right; }
+.card { border: 1px solid color-mix(in srgb, CanvasText 18%, transparent); border-radius: 12px; padding: 12px; margin: 10px 0; }
+h2 { margin: 0 0 10px; font-size: 15px; }
+.speed { display: flex; align-items: baseline; gap: 5px; }
+.speed strong { font-size: 26px; }
+input, textarea { display: block; width: 100%; margin: 7px 0; padding: 9px; border: 1px solid GrayText; border-radius: 8px; background: Canvas; color: CanvasText; font: inherit; }
+input[type=range] { padding: 0; }
+label { display: block; font-size: 12px; margin: 8px 0; }
+button { flex: 1; padding: 9px 12px; border: 0; border-radius: 8px; background: #4b46c8; color: white; font-weight: 650; cursor: pointer; }
+button.secondary { background: color-mix(in srgb, CanvasText 12%, Canvas); color: CanvasText; }
+.buttons { margin: 8px 0; }
+pre, .result { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 230px; overflow: auto; font: 13px/1.45 system-ui; margin: 8px 0; }
+pre { padding: 8px; border-radius: 8px; background: color-mix(in srgb, CanvasText 6%, Canvas); }
