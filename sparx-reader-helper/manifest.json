@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "KD Sparx Reader Helper",
+  "version": "1.0.0",
+  "description": "Reading speed control, passage memory, vocabulary lookup and comprehension hints for Sparx Reader.",
+  "minimum_chrome_version": "114",
+  "permissions": ["activeTab", "scripting", "storage", "sidePanel"],
+  "host_permissions": [
+    "https://reader.sparx-learning.com/*",
+    "https://api.dictionaryapi.dev/*",
+    "http://localhost:11434/*",
+    "http://127.0.0.1:11434/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open KD Sparx Reader Helper" },
+  "side_panel": { "default_path": "panel.html" }
+}
